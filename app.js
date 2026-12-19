@@ -252,6 +252,19 @@
   const hashId = () => IDS.includes(location.hash.slice(1).toLowerCase()) ? location.hash.slice(1).toLowerCase() : 'chacha20';
   const announce = message => { $('announcement').textContent=message; };
   function notice(message = '') { $('notice').textContent=message; $('notice').hidden=!message; }
+  function missingSecret() {
+    const s=draft();
+    if (id==='chacha20') {
+      if (!s.key.trim()) return 'Enter a 64-digit HEX key or click Generate random.';
+      if (!s.nonce.trim()) return 'Enter a 24-digit HEX nonce or click Generate random.';
+    }
+    if (id==='adfgvx' && !s.key.trim()) return 'Enter a transposition keyword or click Generate random.';
+    if (id==='vernam' && !s.key.trim()) return 'Enter one key letter per message letter, or click Generate random.';
+    return '';
+  }
+  function zeroChaCha() {
+    return chacha20({mode:'encrypt', text:'', key:'00'.repeat(32), nonce:'00'.repeat(12)});
+  }
   function stop() { clearInterval(playing); playing=null; $('play-rounds').setAttribute('aria-pressed','false'); $('play-rounds').innerHTML=icon('play')+'Play'; }
   function showOutput(value) {
     draft().output=value; $('cipher-output').value=value ?? '';
@@ -271,12 +284,12 @@
     all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===s.mode)));
     $('copy-key').disabled=!s.key; $('copy-nonce').disabled=!s.nonce;
   }
-  function matrixWords() {
-    if (!live) return null;
-    if (stage===0 || stage>=11) return live.stages[stage];
-    if (stage%2===0) return live.stages[stage];
+  function matrixWords(source = live) {
+    if (!source) return null;
+    if (stage===0 || stage>=11) return source.stages[stage];
+    if (stage%2===0) return source.stages[stage];
     // Odd stages focus on the column phase; show that exact intermediate state.
-    const working=Uint32Array.from(live.stages[stage-1]);
+    const working=Uint32Array.from(source.stages[stage-1]);
     for (let i=0;i<4;i++) quarter(working,i,4+i,8+i,12+i);
     return Array.from(working);
   }
@@ -286,9 +299,10 @@
     const diagonalStage=stage>=1&&stage<=10&&stage%2===0;
     const qrs=columnStage?COLUMN_QRS:diagonalStage?DIAGONAL_QRS:[];
     if (activeQR>=qrs.length) activeQR=0;
-    const currentWords=matrixWords(), affected=new Set();
-    if (live&&qrs.length) qrs[activeQR].forEach(i=>affected.add(i));
-    else if (live&&(stage===11||stage===12)) affected.add(selected);
+    const source=live||(id==='chacha20'&&!draft().key.trim()&&!draft().nonce.trim()?zeroChaCha():null);
+    const currentWords=matrixWords(source), affected=new Set();
+    if (source&&qrs.length) qrs[activeQR].forEach(i=>affected.add(i));
+    else if (source&&(stage===11||stage===12)) affected.add(selected);
 
     const body=$('matrix-rows'); body.replaceChildren();
     for (let row=0;row<4;row++) {
@@ -296,7 +310,7 @@
       for (let col=0;col<4;col++) {
         const i=row*4+col, td=node('td');
         const b=node('button',`word${affected.has(i)?' is-affected':''}`); b.type='button';
-        b.dataset.word=i; b.dataset.role=role(i); b.disabled=!live; b.setAttribute('aria-pressed',String(selected===i));
+        b.dataset.word=i; b.dataset.role=role(i); b.disabled=!source; b.setAttribute('aria-pressed',String(selected===i));
         const val=currentWords?hx(currentWords[i],8):'--------';
         b.setAttribute('aria-label',`${wordName(i)}, ${role(i)}, ${val}${affected.has(i)?', highlighted operation cell':''}`);
         b.append(node('span','word-index',wordName(i)),node('span','data',val)); td.append(b); tr.append(td);
@@ -304,7 +318,7 @@
     }
 
     let title='Awaiting valid input', description='Enter valid inputs to inspect the first block.', detail='';
-    if (live) {
+    if (source) {
       if (stage===0) {
         title='Initial state';
         description='The 16 words are loaded before any ARX operation.';
@@ -323,23 +337,23 @@
       } else {
         title='Keystream serialization & XOR';
         description='Serialize every final word little-endian to form the 64-byte block, then XOR it with the input.';
-        detail=`<div class="trace-formula data">Ciphertext = Plaintext ⊕ Keystream</div><div class="stream-label">64-byte keystream · little-endian words</div><code class="keystream">${hex(live.stream)}</code>`;
+        detail=`<div class="trace-formula data">Ciphertext = Plaintext ⊕ Keystream</div><div class="stream-label">64-byte keystream · little-endian words</div><code class="keystream">${hex(source.stream)}</code>`;
       }
     }
     $('trace-title').textContent=title;
     $('trace-desc').textContent=description;
     $('trace-functions').innerHTML=detail;
     $('trace-name').textContent=`${wordName(selected)} / ${role(selected)}`;
-    if (!live) $('trace-value').textContent='';
-    else if (stage===11) $('trace-value').textContent=`${hx(live.stages[10][selected],8)} + ${hx(live.stages[0][selected],8)} = ${hx(live.stages[11][selected],8)}`;
+    if (!source) $('trace-value').textContent='';
+    else if (stage===11) $('trace-value').textContent=`${hx(source.stages[10][selected],8)} + ${hx(source.stages[0][selected],8)} = ${hx(source.stages[11][selected],8)}`;
     else if (stage===12) {
-      const i=Math.min(selected*4,live.input.length-1);
+      const i=Math.min(selected*4,source.input.length-1);
       $('trace-name').textContent=i<0?'Empty message':`Byte ${i}`;
-      $('trace-value').textContent=i<0?'No input bytes':`${hx(live.input[i])} XOR ${hx(live.stream[i])} = ${hx(live.bytes[i])}`;
+      $('trace-value').textContent=i<0?'No input bytes':`${hx(source.input[i])} XOR ${hx(source.stream[i])} = ${hx(source.bytes[i])}`;
     } else $('trace-value').textContent=hx(currentWords[selected],8);
     $('round-scrubber').value=stage; $('round-scrubber').setAttribute('aria-valuetext',title);
     $('range-shell').style.setProperty('--progress',`${stage/12*100}%`); $('round-output').textContent=`${two(stage)} / 12`;
-    $('round-scrubber').disabled=!live; $('play-rounds').disabled=!live; $('previous-round').disabled=!live||stage===0; $('next-round').disabled=!live||stage===12;
+    $('round-scrubber').disabled=!source; $('play-rounds').disabled=!source; $('previous-round').disabled=!source||stage===0; $('next-round').disabled=!source||stage===12;
   }
   function squareView() {
     const square=$('square'); square.replaceChildren();
@@ -385,19 +399,20 @@
   function refresh(publish=false) {
     stop(); notice(); fields();
     try { if(fault) throw Error(fault); live=engines[id](draft()); }
-    catch(e) { live=null; notice(e.message); }
+    catch(e) { live=null; notice(missingSecret()||e.message); }
     if (id==='adfgvx') symbol=live?.plain.slice(-1)||'A';
-    showOutput(live?(publish?live.output:draft().output):null); $('execute-button').disabled=!live; visualize();
+    showOutput(live?(publish?live.output:draft().output):null); $('execute-button').disabled=!!fault; visualize();
   }
   function sync() { const s=draft(); $('cipher-text').value=s.text; $('cipher-key').value=s.key; $('cipher-nonce').value=s.nonce||''; }
   function edit() { draft().output=null; stage=0; selected=0; refresh(); }
   function clearInput() {
-    const s=draft(); s.text=''; s.output=null; stage=0; selected=0;
-    stop(); notice(); sync();
-    try { live=fault?null:engines[id](s); } catch { live=null; }
-    if(id==='adfgvx') symbol=live?.plain.slice(-1)||'A';
-    fields(); showOutput(null); $('execute-button').disabled=!live; visualize();
-    announce('Input and output cleared.');
+    const s=draft();
+    s.text=''; s.key=''; s.nonce=''; s.output=null;
+    stage=0; selected=0; activeQR=0; traceStage=-1;
+    stop(); notice(); sync(); live=null;
+    if(id==='adfgvx') { symbol='A'; readOrder=false; }
+    fields(); showOutput(null); $('execute-button').disabled=!!fault; visualize();
+    announce('All fields cleared.');
   }
   function reference() {
     const grid=$('reference-grid'); grid.replaceChildren();
@@ -440,7 +455,15 @@
     clearTimeout(feedback); feedback=setTimeout(()=>{ $('run-label').textContent='Execute engine'; },1100);
   }
   function execute(event) {
-    event?.preventDefault(); if(!live||fault) return; notice(); showOutput(live.output); completed();
+    event?.preventDefault();
+    if (fault) { notice(fault); return; }
+    const hint=missingSecret();
+    if (hint) { notice(hint); return; }
+    if (!live) {
+      try { live=engines[id](draft()); fields(); visualize(); }
+      catch(e) { live=null; notice(e.message); visualize(); return; }
+    }
+    notice(); showOutput(live.output); completed();
   }
   const copyTimers=new WeakMap();
   async function copy(b) {
@@ -468,7 +491,7 @@
     $('round-scrubber').oninput=e=>{stop();stage=Number(e.target.value);stateMatrix();};
     $('previous-round').onclick=()=>{stop();stage=Math.max(0,stage-1);stateMatrix();}; $('next-round').onclick=()=>{stop();stage=Math.min(12,stage+1);stateMatrix();};
     $('play-rounds').onclick=()=>{
-      if(playing){stop();return;} if(!live)return; if(stage===12)stage=0; stateMatrix();
+      if(playing){stop();return;} if(stage===12)stage=0; stateMatrix();
       $('play-rounds').setAttribute('aria-pressed','true'); $('play-rounds').innerHTML=icon('pause')+'Pause';
       playing=setInterval(()=>{stage++;stateMatrix();if(stage===12)stop();},850);
     };
