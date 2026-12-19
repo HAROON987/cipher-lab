@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090B">
+  <meta name="description" content="An interactive cryptography workbench for ChaCha20, ADFGVX and the alphabetic Vernam cipher.">
+  <title>CIPHER//LAB | Cryptography Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2309090b'/%3E%3Cpath d='M7 25L16 7m0 18L25 7' stroke='%2310b981' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;650;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m6.5 9 3 3-3 3m6.5 0h4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Zm-9 9 9 4.5 9-4.5m-18 4 9 4.5 9-4.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.1A8.6 8.6 0 0 1 9.9 3.5a8.6 8.6 0 1 0 10.6 10.6Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15.5 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c4 0 7 12 11 12h4m-4-4 4 4-4 4M3 18h3c1.6 0 3-1.8 4.3-4m3.5-5.5C15 6.9 16 6 17 6h4m-4-4 4 4-4 4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 9v3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="M20 5v7a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.5-10-2v14c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2Zm0 0v14"/></symbol>
+  </svg>
+  <a class="skip" href="#workspace">Skip to engine</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="wordmark" href="#chacha20" aria-label="Cipher Lab home">CIPHER<span>//</span>LAB</a>
+      <nav id="cipher-tabs" class="tabs" role="tablist" aria-label="Cipher engine">
+        <button class="tab" id="tab-chacha20" type="button" role="tab" aria-selected="true" aria-controls="studio" data-cipher="chacha20">ChaCha20</button>
+        <button class="tab" id="tab-adfgvx" type="button" role="tab" aria-selected="false" aria-controls="studio" tabindex="-1" data-cipher="adfgvx">ADFGVX</button>
+        <button class="tab" id="tab-vernam" type="button" role="tab" aria-selected="false" aria-controls="studio" tabindex="-1" data-cipher="vernam">Vernam</button>
+      </nav>
+      <button class="theme" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Toggle theme">
+        <svg class="icon sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        <svg class="icon moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="studio" role="tabpanel" aria-labelledby="tab-chacha20">
+    <section class="intro" aria-labelledby="page-title">
+      <div id="intro-copy">
+        <div class="eyebrow">Cryptography studio</div>
+        <h1 id="page-title">ChaCha20</h1>
+        <p id="description">A 256-bit stream cipher built from addition, rotation, and XOR.</p>
+      </div>
+      <svg class="schematic" viewBox="0 0 272 112" fill="none" aria-hidden="true">
+        <defs>
+          <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="currentColor" opacity=".27"/></pattern>
+          <g id="plane"><path class="diagram-sheet" d="m0 27 103-27 78 29-103 27Z"/><path class="diagram-line" d="m26 20.3 78 29m-52-36 78 29m-52-36 78 29M19.5 34.3l103-27m-83.5 34.3 103-27M58.5 48.8l103-27"/></g>
+        </defs>
+        <rect x="0" y="3" width="272" height="104" fill="url(#dots)"/>
+        <g class="diagram-line" opacity=".45"><path d="m16 73 32-8m149-5 40 15 23-5m-96 12 24 9 24-6M118 39V8m42 15V4" stroke-dasharray="3 4"/></g>
+        <g transform="translate(45 46)" opacity=".6"><use href="#plane"></use></g>
+        <g transform="translate(45 34)" opacity=".72"><use href="#plane"></use></g>
+        <g transform="translate(45 22)" opacity=".86"><use href="#plane"></use></g>
+        <g transform="translate(45 10)"><use href="#plane"></use><path class="diagram-key" d="m19.5 34.3 103-27 39 14.5-103 27Z"/><path d="m45.3 27.5 39 14.5m-13.3-21.3 39 14.5m-13.3-21.2 39 14.5M39 41.5l103-27" stroke="var(--green)" stroke-width=".7" opacity=".65"/></g>
+        <path d="m45 37 0 36m78-11v39m103-62v36" class="diagram-line" stroke-dasharray="2.2 3" opacity=".65"/>
+      </svg>
+    </section>
+
+    <form class="engine panel" id="workspace" novalidate aria-labelledby="engine-heading">
+      <div class="entry">
+        <div class="entry-head">
+          <h2 class="heading" id="engine-heading"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg>Engine workspace</h2>
+          <div class="segments" role="group" aria-label="Operation mode">
+            <button type="button" data-mode="encrypt" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>Encrypt</button>
+            <button type="button" data-mode="decrypt" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-unlock"></use></svg>Decrypt</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="row"><label for="cipher-text" id="text-label">Plaintext</label><span class="meta" id="text-counter"></span></div>
+          <textarea id="cipher-text" name="text" rows="2" spellcheck="false" autocomplete="off" aria-describedby="text-counter" placeholder="Enter a message">Meet me at the northern gate at 0600.</textarea>
+        </div>
+        <div class="field">
+          <div class="row">
+            <div><label for="cipher-key" id="key-label">Key</label><span class="field-hint" id="key-meta">256-bit</span></div>
+            <button class="generate" id="generate-key" type="button" aria-controls="cipher-key"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"></use></svg><span id="key-generate-label">Generate random</span></button>
+          </div>
+          <div class="input-shell">
+            <input class="data" id="cipher-key" name="key" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="key-meta">
+            <button id="copy-key" type="button" data-copy="cipher-key" aria-label="Copy key" title="Copy key"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          </div>
+        </div>
+        <div class="field" id="nonce-field">
+          <div class="row">
+            <div><label for="cipher-nonce">Nonce</label><span class="field-hint" id="nonce-meta">96-bit</span></div>
+            <button class="generate" id="generate-nonce" type="button" aria-controls="cipher-nonce"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"></use></svg>Generate random</button>
+          </div>
+          <div class="input-shell">
+            <input class="data" id="cipher-nonce" name="nonce" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="nonce-meta">
+            <button id="copy-nonce" type="button" data-copy="cipher-nonce" aria-label="Copy nonce" title="Copy nonce"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+          </div>
+        </div>
+        <button class="execute" id="execute-button" type="submit"><span><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span id="run-label">Execute engine</span></span><kbd id="shortcut" aria-hidden="true">Ctrl &#8629;</kbd></button>
+      </div>
+      <div class="result">
+        <div class="row output-head"><label for="cipher-output" id="output-label">Ciphertext output</label><span class="format" id="output-format">HEX</span></div>
+        <textarea class="data" id="cipher-output" rows="4" readonly spellcheck="false" aria-describedby="output-format" placeholder="Execute the engine to see the result."></textarea>
+        <div class="actions">
+          <button class="btn" id="copy-output" type="button" data-copy="cipher-output" aria-label="Copy output"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>Copy</button>
+          <button class="btn" id="use-output" type="button"><svg class="icon" aria-hidden="true"><use href="#i-return"></use></svg>Use as input</button>
+        </div>
+        <p class="notice" id="notice" role="alert" hidden></p>
+      </div>
+    </form>
+
+    <section class="panel state" aria-labelledby="state-heading">
+      <div class="section-head"><h2 class="heading" id="state-heading"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>State visualizer</h2><span class="meta" id="state-detail">First block</span></div>
+      <div class="state-body appear" data-view="chacha20">
+        <div class="state-side">
+          <div class="subhead"><h3>4 &times; 4 state matrix</h3><span class="meta">32-bit words</span></div>
+          <table class="matrix" aria-label="ChaCha20 state. Select a word to inspect it."><tbody id="matrix-rows"></tbody></table>
+          <div class="legend" aria-label="Initial word roles"><span><i class="swatch"></i>Constants</span><span><i class="swatch key"></i>Key</span><span><i class="swatch counter"></i>Counter</span><span><i class="swatch nonce"></i>Nonce</span></div>
+        </div>
+        <div class="state-side">
+          <div class="subhead"><h3>Operation trace</h3></div>
+          <div class="trace-box">
+            <div class="trace-title" id="trace-title">Initial state</div>
+            <p id="trace-desc">Load four constants, eight key words, a zero counter, and three nonce words.</p>
+            <div class="trace-functions" id="trace-functions" aria-label="Operations for the selected stage"></div>
+            <div class="trace-line"><span id="trace-name">x0 / Constant</span><span class="data" id="trace-value">61707865</span></div>
+          </div>
+          <div class="scrubber">
+            <div class="row"><label class="range-label" for="round-scrubber">Round scrubber</label><output class="meta" id="round-output" for="round-scrubber">00 / 12</output></div>
+            <div class="range-row">
+              <div class="range" id="range-shell"><input id="round-scrubber" type="range" min="0" max="12" step="1" value="0" aria-label="ChaCha20 stage"></div>
+              <div class="transport">
+                <button class="btn" id="previous-round" type="button" aria-label="Previous stage" title="Previous stage"><svg class="icon" aria-hidden="true"><use href="#i-left"></use></svg></button>
+                <button class="btn" id="play-rounds" type="button" aria-label="Play or pause rounds" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>Play</button>
+                <button class="btn" id="next-round" type="button" aria-label="Next stage" title="Next stage"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="state-body appear" data-view="adfgvx" hidden>
+        <div class="state-side">
+          <div class="subhead"><h3>Polybius square</h3><span class="meta">A-Z, then 0-9</span></div>
+          <table class="square" id="square" aria-label="Sequential ADFGVX square. Select a symbol to inspect its coordinates."></table>
+          <div class="coord-line meta"><span>Selected coordinate</span><span class="data" id="coordinate"></span></div>
+        </div>
+        <div class="state-side">
+          <div class="subhead"><h3>Columnar transposition</h3><div class="segments" role="group" aria-label="Column order"><button type="button" data-order="write" aria-pressed="true">Write</button><button type="button" data-order="read" aria-pressed="false">Read</button></div></div>
+          <div class="table-scroll" tabindex="0" aria-label="Scrollable transposition grid"><table class="trans-grid" id="transposition" aria-label="Columnar transposition"></table></div>
+          <p class="column-note meta" id="column-note"></p>
+        </div>
+      </div>
+      <div class="state-body appear" data-view="vernam" hidden>
+        <div class="state-side">
+          <div class="subhead"><h3>Character alignment</h3><span class="meta">A = 0, Z = 25</span></div>
+          <div class="letters"><div class="letter-row head" aria-hidden="true"><span>Pos.</span><span>Input</span><span>Value</span><span>Key</span><span>Output</span></div><div id="letter-rows" role="group" aria-label="Select a character"></div></div>
+          <div class="pager"><span class="meta" id="letter-range"></span><div class="transport"><button class="btn" id="letter-prev" type="button" aria-label="Previous characters"><svg class="icon" aria-hidden="true"><use href="#i-left"></use></svg></button><button class="btn" id="letter-next" type="button" aria-label="Next characters"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg></button></div></div>
+        </div>
+        <div class="state-side">
+          <div class="subhead"><h3>Modulo-26 operation</h3></div>
+          <div class="trace-box"><div class="trace-title" id="letter-title">Selected letter</div><div class="formula" id="letter-formula"></div><p id="letter-equation"></p></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel reference" aria-labelledby="reference-title">
+      <button class="ref-toggle" id="reference-toggle" type="button" aria-expanded="false" aria-controls="reference-drawer">
+        <span class="heading" id="reference-title"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>Viva reference</span>
+        <span class="ref-end meta"><span id="reference-name">ChaCha20</span><svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg></span>
+      </button>
+      <div id="reference-drawer" class="appear" hidden><div class="reference-grid" id="reference-grid"></div><div class="ref-bottom"><button class="btn" id="load-example" type="button">Load example</button></div></div>
+    </section>
+    </div>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><span>&copy; 2026 CIPHER//LAB</span><span>Information Security Studio</span></div></footer>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>Enable JavaScript to run the cipher engines and inspect their states.</noscript>
+  <script src="app.js"></script>
+</body>
+</html>
