@@ -79,8 +79,11 @@
           </div>
         </div>
         <div class="field">
-          <div class="row"><label for="cipher-text" id="text-label">Plaintext</label><span class="meta" id="text-counter"></span></div>
-          <textarea id="cipher-text" name="text" rows="2" spellcheck="false" autocomplete="off" aria-describedby="text-counter" placeholder="Enter a message">Meet me at the northern gate at 0600.</textarea>
+          <div class="row">
+            <label for="cipher-text" id="text-label">Plaintext</label>
+            <span class="input-tools"><span class="meta" id="text-counter"></span><button class="clear" id="clear-input" type="button" aria-controls="cipher-text cipher-output">Clear</button></span>
+          </div>
+          <textarea class="data" id="cipher-text" name="text" rows="2" spellcheck="false" autocomplete="off" aria-describedby="text-counter" placeholder="Enter a message">Meet me at the northern gate at 0600.</textarea>
         </div>
         <div class="field">
           <div class="row">

@@ -262,7 +262,6 @@
     $('text-label').textContent=encrypt?'Plaintext':'Ciphertext';
     const bytes=encoder.encode(s.text).length, chars=Array.from(s.text).length;
     $('text-counter').textContent=`${chars} char${chars===1?'':'s'} \u00b7 ${bytes} byte${bytes===1?'':'s'}`;
-    $('cipher-text').classList.toggle('data',!encrypt); $('cipher-output').classList.toggle('data',encrypt);
     $('cipher-text').placeholder=encrypt?'Enter a message':ch?'Paste HEX ciphertext':v?'Paste alphabetic ciphertext':'Paste ADFGVX ciphertext';
     $('key-label').textContent=ch?'Key':v?'Letters key':'Keyword';
     $('key-meta').textContent=ch?'256-bit':v?`${lettersIn(s.text)} letters required`:'Column order';
@@ -392,6 +391,14 @@
   }
   function sync() { const s=draft(); $('cipher-text').value=s.text; $('cipher-key').value=s.key; $('cipher-nonce').value=s.nonce||''; }
   function edit() { draft().output=null; stage=0; selected=0; refresh(); }
+  function clearInput() {
+    const s=draft(); s.text=''; s.output=null; stage=0; selected=0;
+    stop(); notice(); sync();
+    try { live=fault?null:engines[id](s); } catch { live=null; }
+    if(id==='adfgvx') symbol=live?.plain.slice(-1)||'A';
+    fields(); showOutput(null); $('execute-button').disabled=!live; visualize();
+    announce('Input and output cleared.');
+  }
   function reference() {
     const grid=$('reference-grid'); grid.replaceChildren();
     ['Algorithm mechanics','Known attacks','Countermeasures','Real-world usage'].forEach((title,i)=>{
@@ -452,6 +459,7 @@
     window.addEventListener('hashchange',()=>{ const next=location.hash.slice(1).toLowerCase(); if(IDS.includes(next)&&id!==next)switchCipher(next,false); });
     all('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));
     for(const [field,key] of [['cipher-text','text'],['cipher-key','key'],['cipher-nonce','nonce']]) $(field).oninput=e=>{draft()[key]=e.target.value;edit();};
+    $('clear-input').onclick=clearInput;
     $('generate-key').onclick=()=>{try{draft().key=id==='chacha20'?hex(randomBytes(32)):randomLetters(id==='vernam'?lettersIn(draft().text):8);sync();edit();announce('New key generated.');}catch(e){notice(e.message);}};
     $('generate-nonce').onclick=()=>{try{draft().nonce=hex(randomBytes(12));sync();edit();announce('New nonce generated.');}catch(e){notice(e.message);}};
     all('[data-copy]').forEach(b=>b.onclick=()=>copy(b));
